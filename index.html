@@ -2,29 +2,150 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+<title>B.manager Login</title>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Jana Online Service - Business Manager</title>
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 
 <style>
-
 *{
-margin:0;
-padding:0;
-box-sizing:border-box;
-font-family:Segoe UI,sans-serif;
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Segoe UI, sans-serif;
+}
+body{
+    background:#f2f6fc;
 }
 
-body{
-background:#f4f7fb;
+/* ===== LOGIN ===== */
+.login-box{
+    width:100%;
+    height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    background:
+        linear-gradient(rgba(0,0,0,.35),rgba(0,0,0,.35)),
+        url('https://www.icegif.com/wp-content/uploads/2023/06/icegif-916.gif') center/cover no-repeat;
 }
+.login{
+    width:360px;
+    padding:35px;
+    border-radius:20px;
+position:relative;
+    overflow:hidden;
+
+    /* Glass Effect */
+    background:rgba(255,255,255,0.12);
+    backdrop-filter:blur(18px);
+    -webkit-backdrop-filter:blur(18px);
+
+    border:1px solid rgba(255,255,255,0.30);
+
+    box-shadow:
+        0 8px 32px rgba(0,0,0,.35),
+        inset 0 1px 1px rgba(255,255,255,.25);
+
+    transition:.3s ease;
+}
+
+.login:hover{
+    transform:translateY(-3px);
+    box-shadow:
+        0 15px 40px rgba(0,0,0,.40),
+        inset 0 1px 1px rgba(255,255,255,.35);
+}
+
+.login h2{
+    text-align:center;
+    margin-bottom:25px;
+    color:#ffffff;
+    font-size:28px;
+    font-weight:700;
+    text-shadow:0 2px 8px rgba(0,0,0,.4);
+}
+
+.login input{
+    width:100%;
+    padding:13px 15px;
+    margin-bottom:15px;
+    border-radius:10px;
+
+    border:1px solid rgba(255,255,255,.35);
+    background:rgba(255,255,255,.15);
+    color:#fff;
+    font-size:15px;
+    outline:none;
+}
+
+.login input::placeholder{
+    color:rgba(255,255,255,.85);
+}
+
+.login input:focus{
+    border-color:#60a5fa;
+    box-shadow:0 0 12px rgba(96,165,250,.45);
+}
+
+.login button{
+    width:100%;
+    padding:13px;
+    border:none;
+    border-radius:10px;
+    cursor:pointer;
+    font-size:16px;
+    font-weight:600;
+    color:#fff;
+
+    background:linear-gradient(135deg,#2563eb,#1d4ed8);
+
+    transition:.3s;
+}
+
+.login button:hover{
+    transform:translateY(-2px);
+    background:linear-gradient(135deg,#1d4ed8,#1e40af);
+}
+
+.error{
+    margin-top:10px;
+    text-align:center;
+    color:#ffb4b4;
+    font-size:14px;
+    display:none;
+}
+.login::before{
+    content:"";
+    position:absolute;
+    width:250px;
+    height:250px;
+    border-radius:50%;
+    background:radial-gradient(circle,
+        rgba(255,255,255,.45) 0%,
+        rgba(255,255,255,.15) 40%,
+        transparent 70%);
+    left:var(--x,-999px);
+    top:var(--y,-999px);
+    transform:translate(-50%,-50%);
+    pointer-events:none;
+    transition:left .08s linear, top .08s linear;
+}
+
+/* ===== PANEL ===== */
+
+
 
 header{
-background:#0f172a;
-color:#fff;
-padding:20px;
-text-align:center;
-font-size:28px;
-font-weight:bold;
+ background:#0b3c8a;
+    color:white;
+    font-size:28px;
+    font-weight:bold;
+    padding:15px 25px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+
 }
 
 .container{
@@ -167,15 +288,66 @@ table{
 font-size:13px;
 }
 
+}.password-box{
+    position:relative;
+    margin-bottom:15px;
+}
+
+.password-box input{
+    width:100%;
+    padding:12px 45px 12px 12px;
+    border:1px solid #ccc;
+    border-radius:6px;
+}
+
+.password-box i{
+    position:absolute;
+    right:15px;
+    top:50%;
+    transform:translateY(-50%);
+    cursor:pointer;
+    color:#666;
+    font-size:18px;
+}
+
+.password-box i:hover{
+    color:#0b3c8a;
 }
 
 </style>
 </head>
+<!-- Excel -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 
+<!-- PDF -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js"></script>
 <body>
 
+<!-- LOGIN -->
+<div class="login-box" id="loginBox">
+    <div class="login">
+        <h2>Enter Security Code</h2>
+      
+       <div class="password-box">
+    <input type="password" id="password" placeholder="Password">
+    <i class="fa-solid fa-eye" id="togglePassword"></i>
+</div>
+        <button onclick="login()">Submit Code</button>
+        <div class="error" id="error">Wrong ID or Password</div>
+    </div>
+</div>
+
+
+
+
+
+<div id="panel" style="display:none;">
 <header>
 Jana Online Service - Business Manager
+
+<button onclick="logout()" style="background:red;border:none;color:white ;padding:6px 14px;border-radius:4px;">Logout</button>
 </header>
 
 <div class="container">
@@ -203,6 +375,13 @@ Jana Online Service - Business Manager
 
 <button onclick="openModal()">
 + New Data
+</button>
+<button onclick="downloadExcel()">
+<i class="fa-solid fa-file-excel"></i> Excel
+</button>
+
+<button onclick="downloadPDF()">
+<i class="fa-solid fa-file-pdf"></i> PDF
 </button>
 
 <input type="text"
@@ -281,7 +460,71 @@ Close
 
 </div>
 
+</div>
+</div>
+
 <script>
+async function login(){
+
+    let pass = document.getElementById("password").value.trim();
+    let error = document.getElementById("error");
+
+    error.style.display = "none";
+
+    if(!pass){
+        error.innerText = "Enter Password";
+        error.style.display = "block";
+        return;
+    }
+
+    const baseUrl = "https://script.google.com/macros/s/AKfycbw3VWM8G0L9qrb51ZWsBIjrPB0ocqOz53-Knqv04VywGBkelx9yig9kRb-pmticvOKZ/exec";
+
+    try{
+
+        const response = await fetch(
+            baseUrl + "?password=" + encodeURIComponent(pass)
+        );
+
+        const result = await response.text();
+
+        if(result.trim() === "success"){
+
+            document.getElementById("loginBox").style.display = "none";
+            document.getElementById("panel").style.display = "block";
+
+            sessionStorage.setItem("adminLoggedIn","true");
+
+        }else{
+
+            error.innerText = "Wrong Password";
+            error.style.display = "block";
+
+        }
+
+    }catch(err){
+
+        alert("Server Connection Failed!");
+        console.log(err);
+
+    }
+
+}
+
+function logout(){
+    sessionStorage.removeItem("adminLoggedIn");
+    location.reload();
+}
+
+function loadPage(page){
+    document.getElementById("mainFrame").src = page;
+}
+
+window.onload = function(){
+    if(sessionStorage.getItem("adminLoggedIn")==="true"){
+        document.getElementById("loginBox").style.display="none";
+        document.getElementById("panel").style.display="block";
+    }
+}
 
 const API_URL="https://script.google.com/macros/s/AKfycbyJOaOR-K0q2ygWWdsOjjd202mirJ4QUdN1IS3hWriN_o9EtRC2oO72pgrit7x6zO47/exec";
 
@@ -421,7 +664,168 @@ show ? "" : "none";
 
 loadData();
 
+
+/* ===== Toast Notification ===== */
+
+function showToast(type, message){
+
+    const toast = document.getElementById("toast");
+    const icon = document.getElementById("toastIcon");
+    const text = document.getElementById("toastText");
+
+    toast.className = "toast " + type;
+    text.innerHTML = message;
+
+    if(type === "success"){
+        icon.className = "fa-solid fa-circle-check";
+    }else{
+        icon.className = "fa-solid fa-circle-xmark";
+    }
+
+    toast.classList.add("show");
+
+    setTimeout(()=>{
+        toast.classList.remove("show");
+    },3000);
+
+}
+
+
+/* ===== Password Show / Hide ===== */
+
+const password = document.getElementById("password");
+const togglePassword = document.getElementById("togglePassword");
+
+togglePassword.addEventListener("click",function(){
+
+    if(password.type === "password"){
+
+        password.type = "text";
+        this.classList.remove("fa-eye");
+        this.classList.add("fa-eye-slash");
+
+    }else{
+
+        password.type = "password";
+        this.classList.remove("fa-eye-slash");
+        this.classList.add("fa-eye");
+
+    }
+
+});
+
+
+const loginCard = document.querySelector(".login");
+
+loginCard.addEventListener("mousemove", function(e){
+
+    const rect = this.getBoundingClientRect();
+
+    this.style.setProperty("--x", (e.clientX - rect.left) + "px");
+    this.style.setProperty("--y", (e.clientY - rect.top) + "px");
+
+});
+
+loginCard.addEventListener("mouseleave", function(){
+
+    this.style.setProperty("--x", "-999px");
+    this.style.setProperty("--y", "-999px");
+
+});
+
+
+function getFilteredData(){
+
+    let rows = document.querySelectorAll("#tbody tr");
+
+    let data=[];
+
+    rows.forEach(row=>{
+
+        if(row.style.display==="none") return;
+
+        data.push([
+            row.cells[0].innerText,
+            row.cells[1].innerText,
+            row.cells[2].innerText,
+            row.cells[3].innerText
+        ]);
+
+    });
+
+    return data;
+
+}
+
+
+//================== EXCEL ==================
+
+function downloadExcel(){
+
+    const data=getFilteredData();
+
+    if(data.length==0){
+        alert("No Data Found");
+        return;
+    }
+
+    const ws=XLSX.utils.aoa_to_sheet([
+        ["Date","Description","Type","Amount"],
+        ...data
+    ]);
+
+    const wb=XLSX.utils.book_new();
+
+    XLSX.utils.book_append_sheet(wb,ws,"Business Report");
+
+    XLSX.writeFile(wb,"Business_Report.xlsx");
+
+}
+
+
+
+//================== PDF ==================
+
+async function downloadPDF(){
+
+    const data=getFilteredData();
+
+    if(data.length==0){
+        alert("No Data Found");
+        return;
+    }
+
+    const {jsPDF}=window.jspdf;
+
+    const doc=new jsPDF();
+
+    doc.setFontSize(18);
+    doc.text("Business Report",14,15);
+
+    doc.autoTable({
+
+        head:[["Date","Description","Type","Amount"]],
+
+        body:data,
+
+        startY:25,
+
+        styles:{
+            fontSize:10
+        },
+
+        headStyles:{
+            fillColor:[11,60,138]
+        }
+
+    });
+
+    doc.save("Business_Report.pdf");
+
+}
 </script>
+
+
 
 </body>
 </html>
